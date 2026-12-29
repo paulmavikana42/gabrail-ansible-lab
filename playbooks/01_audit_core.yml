@@ -1,0 +1,30 @@
+---
+- name: Audit initial et sauvegarde de CORE-R1
+  hosts: core_routers
+  gather_facts: false
+  tasks:
+    - name: Collecter les informations de base IOS
+      cisco.ios.ios_command:
+        commands:
+          - show version | include IOS
+          - show ip interface brief
+          - show running-config
+      register: ios_out
+
+    - name: Afficher le resumé des interfaces
+      ansible.builtin.debug:
+        var: ios_out.stdout_lines[1]
+
+    - name: Creer un fichier de sauvegarde de configuration
+      ansible.builtin.file:
+        path: "{{ playbook_dir }}/../backups"
+        state: directory
+        mode: '0755'
+      delegate_to: localhost
+      run_once: true
+
+    - name: Sauvegarder la configuration en cours d'exécution
+      ansible.builtin.copy:
+        content: "{{ ios_out.stdout[2] }}"
+        dest: "{{ playbook_dir }}/../backups/{{ inventory_hostname }}_running.cfg"
+      delegate_to: localhost
