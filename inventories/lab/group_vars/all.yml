@@ -5,4 +5,4 @@ ansible_user: admin
 ansible_ssh_pass: LabPass2026!
 ansible_become: yes
 ansible_become_method: enable
-
+ansible_network_cli_ssh_type: libssh
